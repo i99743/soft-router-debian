@@ -13,26 +13,30 @@
 
 ---
 
-`Log in as root, install sudo, add user to sudo group, exit root session (re-login required):`
+`Log in as root, install sudo, unbound, dnsutils, kea-dhcp4-server, add user to sudo group, exit root session (re-login required):`
 
 ```bash
 su -
-apt update && apt install sudo
+apt update && apt install sudo unbound bind9-dnsutils kea-dhcp4-server
 usermod -aG sudo <username>
 exit
 ```
 ## 2. Настройка сети и системного резолвера
 
-`backup interfaces`
+> **Note:** In the examples below, `192.168.2.0/24` is used for the LAN subnet. You can replace it with any private subnet (e.g., `10.0.0.0/24` or `172.16.0.0/24`), just make sure to keep the same subnet across `nftables`, `Unbound`, and `Kea DHCPv4` configurations later.
+
+Create a backup of the network configuration file:
 ```bash
 sudo cp /etc/network/interfaces /etc/network/interfaces.bak
 ```
+
+### Option A - WAN DHCP
+Edit `/etc/network/interfaces`:
 ```bash
 sudo nano /etc/network/interfaces
 ```
 
-### Option A - WAN DHCP
-```bash
+```text
 source /etc/network/interfaces.d/*
 
 auto lo
@@ -44,6 +48,28 @@ iface ens18 inet dhcp
 auto ens19
 iface ens19 inet static
     address 192.168.2.1/24
+```
+Prevent `dhcpcd` from overwriting `/etc/resolv.conf` by adding `nohook resolv.conf` to `/etc/dhcpcd.conf`:
+```bash
+sudo nano /etc/dhcpcd.conf
+```
+
+```text
+nohook resolv.conf
+```
+
+Set the router's local DNS server in `/etc/resolv.conf`:
+```bash
+sudo nano /etc/resolv.conf
+```
+
+```text
+nameserver 127.0.0.1
+```
+
+Restart networking to apply changes:
+```bash
+sudo systemctl restart networking
 ```
 
 ### Option B - WAN Static
@@ -74,6 +100,7 @@ sudo nano /etc/resolv.conf
 ```bash
 nameserver 127.0.0.1
 ```
+### Option B - WAN Static
 
 
 
