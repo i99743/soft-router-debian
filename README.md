@@ -1,5 +1,3 @@
-# soft_router_debian
-
 # Итоговый отчет по настройке программного роутера на Debian 13
 
 **Платформа:** Proxmox VE (VM 107) • **ОС:** Debian 13 (Trixie, netinst CLI) • **Стек:** `ifupdown` + `sysctl` + `nftables` + `Unbound` (DoT Quad9) + `Kea DHCPv4` • **Версия:** 2.0 (проверен холодный старт)
@@ -123,6 +121,8 @@ table ip nat {
 
 ## 5. Шифрованный DNS-резолвер (Unbound + DNS-over-TLS Quad9)
 
+sudo apt install unbound dnsutils
+
 Установлены пакеты `unbound` и `bind9-dnsutils`. Создан файл `/etc/unbound/unbound.conf.d/router.conf`:
 
 ```yaml
@@ -158,6 +158,8 @@ forward-zone:
 ---
 
 ## 6. DHCP-сервер (Kea DHCPv4) и защита от гонки при загрузке
+
+sudo apt install kea-dhcp4-server
 
 Установлен пакет `kea-dhcp4-server`. В `/etc/kea/kea-dhcp4.conf` (бэкап: `/etc/kea/kea-dhcp4.conf.bak`) добавлены параметры ожидания готовности интерфейса `ens19` при холодном старте системы:
 
