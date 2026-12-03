@@ -258,3 +258,69 @@ sudo systemctl restart unbound
 **How it works:**
 * All LAN DNS queries are cached locally and forwarded upstream over encrypted TLS (port `853`) with DNSSEC validation (`ad` flag).
 
+## 6. DHCP Server (`Kea DHCPv4`) & Boot Race Protection
+
+Create a backup of the default `Kea DHCPv4` configuration:
+```bash
+sudo cp /etc/kea/kea-dhcp4.conf /etc/kea/kea-dhcp4.conf.bak
+```
+
+Open `/etc/kea/kea-dhcp4.conf`, remove all existing content, and paste the following configuration:
+```bash
+sudo nano /etc/kea/kea-dhcp4.conf
+```
+
+```json
+{
+  "Dhcp4": {
+    "interfaces-config": {
+      "interfaces": [ "ens19" ],
+      "service-sockets-require-all": true,
+      "service-sockets-max-retries": 10,
+      "service-sockets-retry-wait-time": 2000
+    },
+    "lease-database": {
+      "type": "memfile",
+      "persist": true,
+      "name": "/var/lib/kea/kea-leases4.csv"
+    },
+    "valid-lifetime": 3600,
+    "subnet4": [
+      {
+        "id": 1,
+        "subnet": "192.168.2.0/24",
+        "pools": [
+          {
+            "pool": "192.168.2.100 - 192.168.2.250"
+          }
+        ],
+        "option-data": [
+          {
+            "name": "routers",
+            "data": "192.168.2.1"
+          },
+          {
+            "name": "domain-name-servers",
+            "data": "192.168.2.1"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Validate the `Kea` configuration syntax:
+```bash
+sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
+```
+
+Enable and restart the `kea-dhcp4-server` service:
+```bash
+sudo systemctl enable kea-dhcp4-server
+sudo systemctl restart kea-dhcp4-server
+```
+
+**How it works:**
+* The IP range `192.168.2.2 – 192.168.2.99` is reserved outside the DHCP pool for static server assignments.
+* On a cold boot, `Kea` waits for `ens19` to come up (up to 10 retries at 2-second intervals) before binding sockets, preventing startup race conditions.
