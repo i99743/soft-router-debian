@@ -347,6 +347,6 @@ sudo systemctl restart kea-dhcp4-server
 | `ip -br addr` | `ens18`: WAN IP (DHCP or static), `ens19`: `192.168.2.1/24`, no IPv6 addresses |
 | `sudo nft list ruleset` | Loaded `inet filter` (with `flowtable f`) and `ip nat` tables |
 | `dig @127.0.0.1 debian.org` | `NOERROR` status and `ad` flag (DNSSEC validated via upstream DoT) |
-| `cat /var/lib/kea/kea-leases4.csv` | Active client lease entries in the `192.168.2.100–250` range |
+| `cat /var/lib/kea/kea-leases4.csv` *(as `root`)* | Active client lease entries in the `192.168.2.100–250` range |
 
-> **Tip (Switching from Static WAN to Direct ISP Cable / DHCP):** If you initially configured **Option B (WAN Static)** and later connect the ISP cable directly, replace the `ens18` block in `/etc/network/interfaces` with `allow-hotplug ens18` and `iface ens18 inet dhcp`, add `nohook resolv.conf` to `/etc/dhcpcd.conf`, and run `sudo systemctl restart networking`. The router will automatically obtain an ISP address (including CGNAT `100.64.0.0/10`) while keeping NAT, firewall, and DoT intact.
+> **Tip:** To switch between Static WAN and DHCP later, simply follow the corresponding option in **Section 2** and restart `networking`.
