@@ -12,12 +12,12 @@
 | **Базовое ПО** | Минимальная установка Debian 13 (только `SSH server` и `standard system utilities`). |
 
 ---
-
+```bash
 su -                             # enter as root user
 apt update && apt install sudo   # install sudo
 usermod -aG sudo <username>      # add user to sudo group
 exit                             # exit root session (re-login required)
-
+```
 ## 1. Настройка сети и системного резолвера
 
 * Остановлен и отключен фоновый демон `ifup@ens18.service` (`dhcpcd`), удерживавший первичный DHCP-адрес поверх статики:
