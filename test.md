@@ -75,10 +75,21 @@ Restart networking to apply changes:
 sudo systemctl restart networking
 ```
 
-
 ### Option B - WAN Static
+
+Stop and disable `ifup@ens18.service` (which holds the default installer DHCP lease over your static IP):
 ```bash
+sudo systemctl disable --now ifup@ens18.service
+```
+
+Edit `/etc/network/interfaces`:
+```bash
+sudo nano /etc/network/interfaces
+```
+
+```text
 source /etc/network/interfaces.d/*
+
 auto lo
 iface lo inet loopback
 
@@ -86,25 +97,25 @@ auto ens18
 iface ens18 inet static
     address 192.168.1.252/24
     gateway 192.168.1.1
-    dns-nameservers 192.168.1.1
 
 auto ens19
 iface ens19 inet static
     address 192.168.2.1/24
 ```
 
-`Stop and disable the ifup@ens18.service (dhcpcd) background daemon that was holding the primary DHCP address over the static IP.`
-```bash
-sudo systemctl disable --now ifup@ens18.service
-```
-`Set the router's local DNS server in /etc/resolv.conf: nameserver 127.0.0.1.`
+Set the router's local DNS server in `/etc/resolv.conf`:
 ```bash
 sudo nano /etc/resolv.conf
 ```
-```bash
+
+```text
 nameserver 127.0.0.1
 ```
-### Option B - WAN Static
+
+Restart networking to apply changes:
+```bash
+sudo systemctl restart networking
+```
 
 ## 3. Kernel Routing & IPv6 Disable
 
