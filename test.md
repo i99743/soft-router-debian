@@ -1,3 +1,5 @@
+# Debian 13 Virtual Router on Proxmox VE
+
 **Platform:** Proxmox VE • **OS:** Debian 13 (Trixie, netinst CLI) • **Stack:** `ifupdown` + `sysctl` + `nftables` + `Unbound` + `Kea DHCPv4`
 
 ---
@@ -115,6 +117,11 @@ nameserver 127.0.0.1
 Restart networking to apply changes:
 ```bash
 sudo systemctl restart networking
+```
+
+or 
+```bash
+sudo reboot
 ```
 
 ## 3. Kernel Routing & IPv6 Disable
