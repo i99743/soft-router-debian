@@ -31,7 +31,7 @@ sudo cp /etc/network/interfaces /etc/network/interfaces.bak
 sudo nano /etc/network/interfaces
 ```
 
-## Option A - WAN DHCP
+### Option A - WAN DHCP
 ```bash
 source /etc/network/interfaces.d/*
 
@@ -62,6 +62,19 @@ auto ens19
 iface ens19 inet static
     address 192.168.2.1/24
 ```
+
+`Stop and disable the ifup@ens18.service (dhcpcd) background daemon that was holding the primary DHCP address over the static IP.`
+```bash
+sudo systemctl disable --now ifup@ens18.service
+```
+`Set the router's local DNS server in /etc/resolv.conf: nameserver 127.0.0.1.`
+```bash
+sudo nano /etc/resolv.conf
+```
+```bash
+nameserver 127.0.0.1
+```
+
 
 
 
