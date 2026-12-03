@@ -348,5 +348,3 @@ sudo systemctl restart kea-dhcp4-server
 | `sudo nft list ruleset` | Loaded `inet filter` (with `flowtable f`) and `ip nat` tables |
 | `dig @127.0.0.1 debian.org` | `NOERROR` status and `ad` flag (DNSSEC validated via upstream DoT) |
 | `cat /var/lib/kea/kea-leases4.csv` *(as `root`)* | Active client lease entries in the `192.168.2.100–250` range |
-
-> **Tip:** To switch between Static WAN and DHCP later, simply follow the corresponding option in **Section 2** and restart `networking`.
