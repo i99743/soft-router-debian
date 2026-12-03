@@ -161,7 +161,9 @@ forward-zone:
 
 ## 6. DHCP-сервер (Kea DHCPv4) и защита от гонки при загрузке
 
+```bash
 sudo apt install kea-dhcp4-server
+```
 
 Установлен пакет `kea-dhcp4-server`. В `/etc/kea/kea-dhcp4.conf` (бэкап: `/etc/kea/kea-dhcp4.conf.bak`) добавлены параметры ожидания готовности интерфейса `ens19` при холодном старте системы:
 
