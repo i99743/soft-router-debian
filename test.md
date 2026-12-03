@@ -1,4 +1,4 @@
-# Debian 13 Virtual Router on Proxmox VE
+# Debian 13 Soft Router on Proxmox VE
 
 **Platform:** Proxmox VE • **OS:** Debian 13 (Trixie, netinst CLI) • **Stack:** `ifupdown` + `sysctl` + `nftables` + `Unbound` + `Kea DHCPv4`
 
