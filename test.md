@@ -13,7 +13,7 @@
 
 ---
 
-##`Log in as root, install sudo, add user to sudo group, exit root session (re-login required):`
+## `Log in as root, install sudo, add user to sudo group, exit root session (re-login required):`
 
 ```bash
 su -
