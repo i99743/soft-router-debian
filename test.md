@@ -31,7 +31,7 @@ sudo cp /etc/network/interfaces /etc/network/interfaces.bak
 sudo nano /etc/network/interfaces
 ```
 
-## Option A - WAN DHCP
+### Option A - WAN DHCP
 ```bash
 source /etc/network/interfaces.d/*
 
@@ -46,7 +46,7 @@ iface ens19 inet static
     address 192.168.2.1/24
 ```
 
-## Option B - WAN Static
+### Option B - WAN Static
 ```bash
 source /etc/network/interfaces.d/*
 auto lo
