@@ -1,19 +1,19 @@
-**Платформа:** Proxmox VE • **ОС:** Debian 13 (Trixie, netinst CLI) • **Стек:** `ifupdown` + `sysctl` + `nftables` + `Unbound` + `Kea DHCPv4` •
+**Platform:** Proxmox VE • **OS:** Debian 13 (Trixie, netinst CLI) • **Stack:** `ifupdown` + `sysctl` + `nftables` + `Unbound` + `Kea DHCPv4`
 
 ---
 
-## Архитектура виртуальной машины (Proxmox VE)
+## 1. Virtual Machine Architecture (Proxmox VE)
 
-| Компонент | Параметры и назначение |
+| Component | Parameters & Purpose |
 | :--- | :--- |
-| **Вычислительные ресурсы** | 2 vCPU (тип `host`), 2048 МБ RAM (без ballooning), диск 8 ГБ (`virtio-scsi`, Discard, SSD emulation), машина `q35`. |
-| **WAN-интерфейс** | Мост `vmbr0` (VirtIO, `Firewall=0`). |
-| **LAN-интерфейс** | Мост `vmbr1` (VirtIO, `Firewall=0`). Создаем в настройках Хоста |
-| **Базовое ПО** | Минимальная установка Debian 13 (только `SSH server` и `standard system utilities`). |
+| **Compute Resources** | 2 vCPU (`host` type), 2048 MB RAM (ballooning disabled), 8 GB disk (`virtio-scsi`, Discard, SSD emulation), `q35` machine. |
+| **WAN Interface** | Bridge `vmbr0` (VirtIO, `Firewall=0`). |
+| **LAN Interface** | Bridge `vmbr1` (VirtIO, `Firewall=0`). Created in the Proxmox host network settings. |
+| **Base Software** | Minimal Debian 13 installation (`SSH server` and `standard system utilities` only). |
 
 ---
 
-Log in as root, install sudo, unbound, dnsutils, kea-dhcp4-server, add user to sudo group, exit root session (re-login required):
+Log in as root, install `sudo`, `unbound`, `bind9-dnsutils`, and `kea-dhcp4-server`, add your user to the `sudo` group, and exit the root session (re-login required):
 
 ```bash
 su -
@@ -21,7 +21,8 @@ apt update && apt install sudo unbound bind9-dnsutils kea-dhcp4-server
 usermod -aG sudo <username>
 exit
 ```
-## 2. Настройка сети и системного резолвера
+
+## 2. Network & System Resolver Configuration
 
 > **Note:** In the examples below, `192.168.2.0/24` is used for the LAN subnet. You can replace it with any private subnet (e.g., `10.0.0.0/24` or `172.16.0.0/24`), just make sure to keep the same subnet across `nftables`, `Unbound`, and `Kea DHCPv4` configurations later.
 
@@ -31,6 +32,7 @@ sudo cp /etc/network/interfaces /etc/network/interfaces.bak
 ```
 
 ### Option A - WAN DHCP
+
 Edit `/etc/network/interfaces`:
 ```bash
 sudo nano /etc/network/interfaces
@@ -49,6 +51,7 @@ auto ens19
 iface ens19 inet static
     address 192.168.2.1/24
 ```
+
 Prevent `dhcpcd` from overwriting `/etc/resolv.conf` by adding `nohook resolv.conf` to `/etc/dhcpcd.conf`:
 ```bash
 sudo nano /etc/dhcpcd.conf
@@ -71,6 +74,7 @@ Restart networking to apply changes:
 ```bash
 sudo systemctl restart networking
 ```
+
 
 ### Option B - WAN Static
 ```bash
