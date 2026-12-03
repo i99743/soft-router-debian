@@ -18,7 +18,7 @@
 Установлены необходимые пакеты:
 
 ```bash
-sudo apt update && sudo apt install -y unbound dnsutils curl
+sudo apt install curl
 ```
 
 Системный резолвер самого роутера в `/etc/resolv.conf` переведен на локальный адрес `127.0.0.1`.
