@@ -12,8 +12,8 @@
 | **Базовое ПО** | Минимальная установка Debian 13 (только `SSH server` и `standard system utilities`). |
 
 ---
-# enter as root user # install sudo # add user to sudo group # exit root session (re-login required)
-Log in as root, install `sudo`, and grant privileges to your user (re-login required afterward):
+
+`Log in as root, install `sudo`, add user to sudo group exit root session (re-login required):`
 ```bash
 su -
 apt update && apt install sudo
