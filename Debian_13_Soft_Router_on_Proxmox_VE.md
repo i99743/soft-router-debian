@@ -97,7 +97,7 @@ iface lo inet loopback
 
 auto ens18
 iface ens18 inet static
-    address 192.168.1.252/24
+    address 192.168.1.111/24
     gateway 192.168.1.1
 
 auto ens19
