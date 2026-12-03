@@ -120,8 +120,10 @@ table ip nat {
 ---
 
 ## 5. Шифрованный DNS-резолвер (Unbound + DNS-over-TLS Quad9)
- ```bash
+
+```bash
 sudo apt install unbound dnsutils
+```
 
 Установлены пакеты `unbound` и `bind9-dnsutils`. Создан файл `/etc/unbound/unbound.conf.d/router.conf`:
 
