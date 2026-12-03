@@ -23,8 +23,50 @@ exit
 ```
 ## 2. Настройка сети и системного резолвера
 
-## Option A 
 `backup interfaces`
 ```bash
 sudo cp /etc/network/interfaces /etc/network/interfaces.bak
+```
+```bash
+sudo nano /etc/network/interfaces
+```
+
+## Option A - WAN DHCP
+```bash
+source /etc/network/interfaces.d/*
+
+auto lo
+iface lo inet loopback
+
+allow-hotplug ens18
+iface ens18 inet dhcp
+
+auto ens19
+iface ens19 inet static
+    address 192.168.2.1/24
+```
+
+## Option B - WAN Static
+```bash
+source /etc/network/interfaces.d/*
+auto lo
+iface lo inet loopback
+
+auto ens18
+iface ens18 inet static
+    address 192.168.1.252/24
+    gateway 192.168.1.1
+    dns-nameservers 192.168.1.1
+
+auto ens19
+iface ens19 inet static
+    address 192.168.2.1/24
+```
+
+
+
+
+
+
+```bash
 ```
