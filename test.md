@@ -13,7 +13,7 @@
 
 ---
 
-## `Log in as root, install sudo, add user to sudo group, exit root session (re-login required):`
+`Log in as root, install sudo, add user to sudo group, exit root session (re-login required):`
 
 ```bash
 su -
@@ -21,35 +21,10 @@ apt update && apt install sudo
 usermod -aG sudo <username>
 exit
 ```
-## 1. Настройка сети и системного резолвера
+## 2. Настройка сети и системного резолвера
 
-* Остановлен и отключен фоновый демон `ifup@ens18.service` (`dhcpcd`), удерживавший первичный DHCP-адрес поверх статики:
-  ```bash
-  sudo systemctl disable --now ifup@ens18.service
-  ```
-  Проверка статуса службы:
-  ```bash
-  sudo systemctl status ifup@ens18.service
-  ```
-
-* В файле `/etc/network/interfaces` (бэкап: `/etc/network/interfaces.bak`) зафиксированы оба интерфейса:
-  ```text
-  source /etc/network/interfaces.d/*
-
-  auto lo
-  iface lo inet loopback
-
-  auto ens18
-  iface ens18 inet static
-      address 192.168.1.252/24
-      gateway 192.168.1.1
-      dns-nameservers 192.168.1.1
-
-  auto ens19
-  iface ens19 inet static
-      address 192.168.2.1/24
-  ```
-
-* В `/etc/resolv.conf` указан локальный DNS-сервер роутера: `nameserver 127.0.0.1`.
-
----
+## Option A 
+`backup interfaces`
+```bash
+sudo cp /etc/network/interfaces /etc/network/interfaces.bak
+```
