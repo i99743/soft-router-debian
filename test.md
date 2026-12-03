@@ -52,7 +52,7 @@ iface ens19 inet static
     address 192.168.2.1/24
 ```
 
-Prevent `dhcpcd` from overwriting `/etc/resolv.conf` by adding `nohook resolv.conf` to `/etc/dhcpcd.conf`:
+Prevent `dhcpcd` from overwriting `/etc/resolv.conf` by adding `nohook resolv.conf` to the end of `/etc/dhcpcd.conf`:
 ```bash
 sudo nano /etc/dhcpcd.conf
 ```
