@@ -324,3 +324,29 @@ sudo systemctl restart kea-dhcp4-server
 **How it works:**
 * The IP range `192.168.2.2 – 192.168.2.99` is reserved outside the DHCP pool for static server assignments.
 * On a cold boot, `Kea` waits for `ens19` to come up (up to 10 retries at 2-second intervals) before binding sockets, preventing startup race conditions.
+
+## 7. Configuration File Map & Diagnostics
+
+### Key Configuration Files
+
+| File Path | Purpose |
+| :--- | :--- |
+| `/etc/network/interfaces` (`.bak`) | Network interfaces configuration: WAN (`ens18`, DHCP or static) and LAN (`ens19`, `192.168.2.1/24`) |
+| `/etc/dhcpcd.conf` | Prevents `dhcpcd` from overwriting `/etc/resolv.conf` (`nohook resolv.conf`, used with WAN DHCP) |
+| `/etc/resolv.conf` | Local DNS resolver configuration for the router itself (`127.0.0.1`) |
+| `/etc/sysctl.d/99-router.conf` | IPv4 packet forwarding and kernel-level IPv6 disable |
+| `/etc/nftables.conf` (`.bak`) | Firewall rules, NAT (`masquerade`), and FastTrack (`flowtable`) |
+| `/etc/unbound/unbound.conf.d/router.conf` | Local caching DNS resolver with DNS-over-TLS (`Quad9` by default) |
+| `/etc/kea/kea-dhcp4.conf` (`.bak`) | DHCPv4 address pool and boot-race interface wait settings |
+| `/var/lib/kea/kea-leases4.csv` | Active DHCPv4 client lease database |
+
+### Verification Commands
+
+| Command | Expected Result |
+| :--- | :--- |
+| `ip -br addr` | `ens18`: WAN IP (DHCP or static), `ens19`: `192.168.2.1/24`, no IPv6 addresses |
+| `sudo nft list ruleset` | Loaded `inet filter` (with `flowtable f`) and `ip nat` tables |
+| `dig @127.0.0.1 debian.org` | `NOERROR` status and `ad` flag (DNSSEC validated via upstream DoT) |
+| `cat /var/lib/kea/kea-leases4.csv` | Active client lease entries in the `192.168.2.100–250` range |
+
+> **Tip (Switching from Static WAN to Direct ISP Cable / DHCP):** If you initially configured **Option B (WAN Static)** and later connect the ISP cable directly, replace the `ens18` block in `/etc/network/interfaces` with `allow-hotplug ens18` and `iface ens18 inet dhcp`, add `nohook resolv.conf` to `/etc/dhcpcd.conf`, and run `sudo systemctl restart networking`. The router will automatically obtain an ISP address (including CGNAT `100.64.0.0/10`) while keeping NAT, firewall, and DoT intact.
