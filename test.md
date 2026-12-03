@@ -12,11 +12,12 @@
 | **Базовое ПО** | Минимальная установка Debian 13 (только `SSH server` и `standard system utilities`). |
 
 ---
+# enter as root user # install sudo # add user to sudo group # exit root session (re-login required)
 ```bash
-su -                             # enter as root user
-apt update && apt install sudo   # install sudo
-usermod -aG sudo <username>      # add user to sudo group
-exit                             # exit root session (re-login required)
+su -
+apt update && apt install sudo
+usermod -aG sudo <username>
+exit
 ```
 ## 1. Настройка сети и системного резолвера
 
