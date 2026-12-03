@@ -200,3 +200,61 @@ sudo systemctl enable --now nftables
 **How it works:**
 * All incoming WAN ports (`ens18`), including SSH and ICMP, are dropped by default; router management is allowed only from the LAN (`ens19`) or the Proxmox console.
 * Established TCP/UDP flows are hardware/software offloaded via `flowtable` (the Linux equivalent of MikroTik FastTrack).
+
+## 5. Encrypted DNS Resolver (`Unbound` + DNS-over-TLS)
+
+Create `/etc/unbound/unbound.conf.d/router.conf`:
+```bash
+sudo nano /etc/unbound/unbound.conf.d/router.conf
+```
+
+```text
+server:
+    interface: 127.0.0.1
+    interface: 192.168.2.1
+    port: 53
+
+    do-ip4: yes
+    do-ip6: no
+    do-udp: yes
+    do-tcp: yes
+
+    access-control: 127.0.0.0/8 allow
+    access-control: 192.168.2.0/24 allow
+    access-control: 0.0.0.0/0 refuse
+
+    hide-identity: yes
+    hide-version: yes
+    prefetch: yes
+    qname-minimisation: yes
+    tls-cert-bundle: /etc/ssl/certs/ca-certificates.crt
+
+forward-zone:
+    name: "."
+    forward-tls-upstream: yes
+    forward-addr: 9.9.9.9@853#dns.quad9.net
+    forward-addr: 149.112.112.112@853#dns.quad9.net
+```
+
+> **Note:** This configuration uses **Quad9** (`9.9.9.9`, `149.112.112.112`) by default. If you prefer a different upstream DNS provider, replace the `forward-addr` lines with:
+> * **Google Public DNS:**
+>   `forward-addr: 8.8.8.8@853#dns.google`
+>   `forward-addr: 8.8.4.4@853#dns.google`
+> * **Cloudflare DNS:**
+>   `forward-addr: 1.1.1.1@853#cloudflare-dns.com`
+>   `forward-addr: 1.0.0.1@853#cloudflare-dns.com`
+
+Validate the `Unbound` configuration:
+```bash
+sudo unbound-checkconf
+```
+
+Restart and enable the `unbound` service to apply changes:
+```bash
+sudo systemctl enable unbound
+sudo systemctl restart unbound
+```
+
+**How it works:**
+* All LAN DNS queries are cached locally and forwarded upstream over encrypted TLS (port `853`) with DNSSEC validation (`ad` flag).
+
