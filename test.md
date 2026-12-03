@@ -13,6 +13,7 @@
 
 ---
 # enter as root user # install sudo # add user to sudo group # exit root session (re-login required)
+Log in as root, install `sudo`, and grant privileges to your user (re-login required afterward):
 ```bash
 su -
 apt update && apt install sudo
