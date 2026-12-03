@@ -127,8 +127,76 @@ Apply the kernel parameters:
 sudo sysctl --system
 ```
 
+## 4. Firewall, NAT & FastTrack (`nftables`)
 
-
-
+Create a backup of the default `nftables` configuration:
 ```bash
+sudo cp /etc/nftables.conf /etc/nftables.conf.bak
 ```
+
+Open `/etc/nftables.conf`, remove all existing content, and paste the following configuration (modeled after a strict MikroTik `defconf` perimeter):
+```bash
+sudo nano /etc/nftables.conf
+```
+
+```text
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+define WAN = ens18
+define LAN = ens19
+
+table inet filter {
+    flowtable f {
+        hook ingress priority filter
+        devices = { $WAN, $LAN }
+    }
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iif "lo" accept
+        ct state invalid drop
+        ct state established,related accept
+
+        iifname $LAN accept
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        ct state invalid drop
+        ct state established,related ip protocol { tcp, udp } flow offload @f
+        ct state established,related accept
+
+        iifname $LAN oifname $WAN accept
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
+
+table ip nat {
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+
+        oifname $WAN masquerade
+    }
+}
+```
+
+Validate the configuration syntax (no output means there are no errors):
+```bash
+sudo nft -c -f /etc/nftables.conf
+```
+
+Enable and start the `nftables` service:
+```bash
+sudo systemctl enable --now nftables
+```
+
+**How it works:**
+* All incoming WAN ports (`ens18`), including SSH and ICMP, are dropped by default; router management is allowed only from the LAN (`ens19`) or the Proxmox console.
+* Established TCP/UDP flows are hardware/software offloaded via `flowtable` (the Linux equivalent of MikroTik FastTrack).
