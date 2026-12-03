@@ -64,3 +64,93 @@ rpz:
 * `local-zone: "hagezi-mirror.dnsbunker.org" transparent` — prevents the blocklist mirror domain from ever blocking itself during updates (adjust if you use a different feed domain).
 * `rpz-action-override: nxdomain` — returns `NXDOMAIN` (domain does not exist) for blocked domains.
 * **Optional logging:** `rpz-log: yes` is disabled by default to avoid flooding system logs, but you can add it under `rpz:` if you need to inspect blocked queries in `journalctl -u unbound`.
+
+## 2. RPZ Update Script & Initial Zone Download
+
+Create the update script `/usr/local/bin/update-unbound-blocklist.sh`:
+```bash
+sudo nano /usr/local/bin/update-unbound-blocklist.sh
+```
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+LIST_URL="https://dnsbunker.org"
+TARGET_FILE="/etc/unbound/rpz-pro.zone"
+ETAG_FILE="/var/lib/unbound/rpz-pro.etag"
+TMP_FILE="/tmp/rpz-pro.zone.tmp"
+TMP_ETAG="/tmp/rpz-pro.etag.tmp"
+
+cleanup() {
+    rm -f "$TMP_FILE" "$TMP_ETAG"
+}
+trap cleanup EXIT
+
+mkdir -p /var/lib/unbound
+
+HTTP_CODE=$(curl -fsSL \
+    --connect-timeout 15 \
+    --max-time 120 \
+    -A "Unbound-RPZ-Updater/1.0" \
+    --etag-compare "$ETAG_FILE" \
+    --etag-save "$TMP_ETAG" \
+    -w "%{http_code}" \
+    -o "$TMP_FILE" \
+    "$LIST_URL")
+
+if [ "$HTTP_CODE" -eq 304 ]; then
+    echo "Blocklist not modified (304)."
+    exit 0
+fi
+
+if [ ! -s "$TMP_FILE" ]; then
+    echo "Downloaded blocklist is empty, aborting."
+    exit 1
+fi
+
+if [ -f "$TARGET_FILE" ]; then
+    cp -a "$TARGET_FILE" "${TARGET_FILE}.bak"
+fi
+
+mv "$TMP_FILE" "$TARGET_FILE"
+chown unbound:unbound "$TARGET_FILE"
+chmod 644 "$TARGET_FILE"
+
+if ! unbound-checkconf; then
+    echo "Unbound config check failed! Restoring previous blocklist."
+    if [ -f "${TARGET_FILE}.bak" ]; then
+        mv "${TARGET_FILE}.bak" "$TARGET_FILE"
+    else
+        rm -f "$TARGET_FILE"
+    fi
+    exit 1
+fi
+
+unbound-control auth_zone_reload rpz.hagezi
+mv "$TMP_ETAG" "$ETAG_FILE"
+
+echo "RPZ blocklist updated successfully."
+```
+
+Make the script executable:
+```bash
+sudo chmod 755 /usr/local/bin/update-unbound-blocklist.sh
+```
+
+Run the script manually for the first time to download the RPZ zone file:
+```bash
+sudo /usr/local/bin/update-unbound-blocklist.sh
+```
+
+> **Note:** On this very first run, `unbound-control` will print an error (`cannot find auth zone rpz.hagezi`) because the running `Unbound` daemon hasn't loaded the updated `router.conf` yet. This is completely normal — the zone file is already downloaded and validated, and restarting `Unbound` in the next step will load it.
+
+Restart `Unbound` to apply the new configuration and load the RPZ zone:
+```bash
+sudo systemctl restart unbound
+```
+
+**How the script protects your DNS:**
+* **Conditional downloads (`ETag` / HTTP 304):** Uses `--etag-compare` so `curl` only downloads the list when the upstream mirror actually updates (preventing rate-limiting/throttling).
+* **Syntax validation & auto-rollback:** Runs `unbound-checkconf` before reloading; if the downloaded file is corrupted or malformed, it automatically restores `rpz-pro.zone.bak`.
+* **Zero-downtime reload:** Uses `unbound-control auth_zone_reload rpz.hagezi` to hot-reload the blocklist on subsequent updates without flushing your DNS cache.
