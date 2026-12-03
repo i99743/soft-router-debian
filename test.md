@@ -31,7 +31,7 @@ sudo cp /etc/network/interfaces /etc/network/interfaces.bak
 sudo nano /etc/network/interfaces
 ```
 
-### Option A - WAN DHCP
+## Option A - WAN DHCP
 ```bash
 source /etc/network/interfaces.d/*
 
