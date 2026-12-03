@@ -106,8 +106,23 @@ nameserver 127.0.0.1
 ```
 ### Option B - WAN Static
 
+## 3. Kernel Routing & IPv6 Disable
 
+Create `/etc/sysctl.d/99-router.conf` to enable IPv4 packet forwarding and disable IPv6 at the kernel level (prevents `fe80::` link-local generation and RA/DHCPv6 leaks outside the IPv4 firewall):
+```bash
+sudo nano /etc/sysctl.d/99-router.conf
+```
 
+```text
+net.ipv4.ip_forward = 1
+net.ipv6.conf.all.disable_ipv6 = 1
+net.ipv6.conf.default.disable_ipv6 = 1
+```
+
+Apply the kernel parameters:
+```bash
+sudo sysctl --system
+```
 
 
 
