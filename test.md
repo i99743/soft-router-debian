@@ -310,9 +310,9 @@ sudo nano /etc/kea/kea-dhcp4.conf
 }
 ```
 
-Validate the `Kea` configuration syntax:
+Validate the `Kea` configuration syntax (must be run as the `_kea` user):
 ```bash
-sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
+sudo -u _kea kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
 ```
 
 Enable and restart the `kea-dhcp4-server` service:
