@@ -108,7 +108,10 @@ nameserver 127.0.0.1
 
 ## 3. Kernel Routing & IPv6 Disable
 
-Create `/etc/sysctl.d/99-router.conf` to enable IPv4 packet forwarding and disable IPv6 at the kernel level (prevents `fe80::` link-local generation and RA/DHCPv6 leaks outside the IPv4 firewall):
+Create `/etc/sysctl.d/99-router.conf` to enable IPv4 packet forwarding and disable IPv6 at the kernel level (prevents `fe80::` link-local generation and RA/DHCPv6 leaks outside the IPv4 firewall).
+
+> **Note:** Keep the `99-` prefix and `.conf` extension — `sysctl` loads files alphabetically, so `99-` ensures your settings load last and override any system defaults.
+
 ```bash
 sudo nano /etc/sysctl.d/99-router.conf
 ```
