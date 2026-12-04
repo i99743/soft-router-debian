@@ -218,9 +218,11 @@ Persistent=true
 WantedBy=timers.target
 ```
 
-Reload `systemd` and enable the timer:
+Reload `systemd` and `enable` the timer:
 ```bash
 sudo systemctl daemon-reload
+```
+```bash
 sudo systemctl enable --now update-unbound-blocklist.timer
 ```
 
