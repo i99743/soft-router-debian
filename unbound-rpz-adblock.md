@@ -76,7 +76,7 @@ sudo nano /usr/local/bin/update-unbound-blocklist.sh
 #!/usr/bin/env bash
 set -euo pipefail
 
-LIST_URL="https://dnsbunker.org"
+LIST_URL="https://hagezi-mirror.dnsbunker.org/rpz/pro.txt"
 TARGET_FILE="/etc/unbound/rpz-pro.zone"
 ETAG_FILE="/var/lib/unbound/rpz-pro.etag"
 TMP_FILE="/tmp/rpz-pro.zone.tmp"
@@ -96,8 +96,7 @@ HTTP_CODE=$(curl -fsSL \
     --etag-compare "$ETAG_FILE" \
     --etag-save "$TMP_ETAG" \
     -w "%{http_code}" \
-    -o "$TMP_FILE" \
-    "$LIST_URL")
+    "$LIST_URL" -o "$TMP_FILE")
 
 if [ "$HTTP_CODE" -eq 304 ]; then
     echo "Blocklist not modified (304)."
@@ -129,7 +128,6 @@ fi
 
 unbound-control auth_zone_reload rpz.hagezi
 mv "$TMP_ETAG" "$ETAG_FILE"
-
 echo "RPZ blocklist updated successfully."
 ```
 
