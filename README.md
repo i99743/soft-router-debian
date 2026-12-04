@@ -1,6 +1,6 @@
-# Debian 13 Virtual Router on Proxmox VE
+# Debian 13 Soft Router on Proxmox VE
 
-Minimalist, high-performance virtual router built on **Debian 13 (Trixie)** inside **Proxmox VE**, featuring strict firewall rules (`nftables` + FastTrack), encrypted DNS-over-TLS (`Unbound`), reliable DHCP (`Kea DHCPv4`), and optional DNS-level ad blocking (`RPZ`).
+Minimalist, high-performance soft router built on **Debian 13 (Trixie)** inside **Proxmox VE**, featuring strict firewall rules (`nftables` + FastTrack), encrypted DNS-over-TLS (`Unbound`), reliable DHCP (`Kea DHCPv4`), and optional DNS-level ad blocking (`RPZ`).
 
 ## Tech Stack
 
