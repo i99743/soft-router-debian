@@ -142,7 +142,7 @@ Run the script manually for the first time to download the RPZ zone file:
 sudo /usr/local/bin/update-unbound-blocklist.sh
 ```
 
-> **Note:** On this very first run, `unbound-control` will print an error (`cannot find auth zone rpz.hagezi`) because the running `Unbound` daemon hasn't loaded the updated `router.conf` yet. This is completely normal — the zone file is already downloaded and validated, and restarting `Unbound` in the next step will load it.
+> **Note:** On this very first run, `unbound-control` will print an error (`error: no auth-zone <zone_name>`, e.g., `rpz.hagezi`) because the running `Unbound` daemon hasn't loaded the updated `router.conf` yet. This is completely normal — the zone file is already downloaded and validated, and restarting `Unbound` in the next step will load it.
 
 Restart `Unbound` to apply the new configuration and load the RPZ zone:
 ```bash
