@@ -137,6 +137,11 @@ Make the script executable:
 sudo chmod 755 /usr/local/bin/update-unbound-blocklist.sh
 ```
 
+Validate the script syntax (no output means there are no syntax errors):
+```bash
+bash -n /usr/local/bin/update-unbound-blocklist.sh
+```
+
 Run the script manually for the first time to download the RPZ zone file:
 ```bash
 sudo /usr/local/bin/update-unbound-blocklist.sh
@@ -158,7 +163,7 @@ sudo systemctl restart unbound
 
 Before enabling automatic updates, verify that `Unbound` is actively blocking ad domains and resolving legitimate ones:
 
-1. **Test a blocked domain (using an entry from the HaGeZi RPZ list):**
+1. **Test a blocked domain** *(if you use a custom blocklist, replace `stats.g.doubleclick.net` with any domain present in your zone file)*:
    ```bash
    dig @127.0.0.1 stats.g.doubleclick.net
    ```
@@ -241,8 +246,10 @@ sudo systemctl enable --now update-unbound-blocklist.timer
 
 | Command | Expected Result |
 | :--- | :--- |
+| `sudo systemd-analyze verify update-unbound-blocklist.service update-unbound-blocklist.timer` | No output (confirms valid `systemd` unit syntax) |
 | `systemctl list-timers update-unbound-blocklist.timer` | Shows `update-unbound-blocklist.timer` active with `NEXT` and `LAST` run times |
 | `journalctl -u update-unbound-blocklist.service -n 20` | Displays update logs (`Blocklist not modified (304)` or `RPZ blocklist updated successfully`) |
 | `wc -l /etc/unbound/rpz-pro.zone` | Confirms the zone file is populated (~896,000+ lines for HaGeZi Multi PRO) |
-| `dig @127.0.0.1 stats.g.doubleclick.net` | Returns `status: NXDOMAIN` (blocked by RPZ) |
+| `dig @127.0.0.1 stats.g.doubleclick.net` | Returns `status: NXDOMAIN` *(replace with a domain from your own list if using a custom feed)* |
 | `dig @127.0.0.1 debian.org` | Returns `status: NOERROR` with `ad` flag (DNSSEC validated) |
+
