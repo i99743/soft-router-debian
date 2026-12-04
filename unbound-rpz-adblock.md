@@ -222,3 +222,26 @@ sudo systemctl enable --now update-unbound-blocklist.timer
 * `OnCalendar=daily` — schedules the update check once every 24 hours (at midnight).
 * `RandomizedDelaySec=1h` — adds a random delay of up to 60 minutes (`00:00–01:00`) so your router doesn't hit the upstream mirror at the exact same second as other clients.
 * `Persistent=true` — if the router was powered off during a scheduled run, the update will execute automatically right after the next boot.
+
+## 5. Configuration File Map & Diagnostics
+
+### Key Configuration Files
+
+| File Path | Purpose |
+| :--- | :--- |
+| `/etc/unbound/unbound.conf.d/router.conf` (`.bak`) | `Unbound` configuration with DoT (`Quad9` by default) and RPZ zone (`rpz.hagezi`) |
+| `/etc/unbound/rpz-pro.zone` (`.bak`) | Local RPZ blocklist zone file (`HaGeZi Multi PRO`) |
+| `/var/lib/unbound/rpz-pro.etag` | Stores the HTTP `ETag` hash to skip redundant downloads (`304 Not Modified`) |
+| `/usr/local/bin/update-unbound-blocklist.sh` | Automated RPZ download, validation, rollback, and hot-reload script |
+| `/etc/systemd/system/update-unbound-blocklist.service` | `systemd` oneshot service that executes the update script |
+| `/etc/systemd/system/update-unbound-blocklist.timer` | Daily `systemd` timer with randomized delay (`00:00–01:00`) and persistence |
+
+### Verification & Diagnostic Commands
+
+| Command | Expected Result |
+| :--- | :--- |
+| `systemctl list-timers update-unbound-blocklist.timer` | Shows `update-unbound-blocklist.timer` active with `NEXT` and `LAST` run times |
+| `journalctl -u update-unbound-blocklist.service -n 20` | Displays update logs (`Blocklist not modified (304)` or `RPZ blocklist updated successfully`) |
+| `wc -l /etc/unbound/rpz-pro.zone` | Confirms the zone file is populated (~896,000+ lines for HaGeZi Multi PRO) |
+| `dig @127.0.0.1 ad.animehub.ac` | Returns `status: NXDOMAIN` (blocked by RPZ) |
+| `dig @127.0.0.1 debian.org` | Returns `status: NOERROR` with `ad` flag (DNSSEC validated) |
