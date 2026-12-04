@@ -270,6 +270,8 @@ sudo unbound-checkconf
 Restart and enable the `unbound` service to apply changes:
 ```bash
 sudo systemctl enable unbound
+```
+```bash
 sudo systemctl restart unbound
 ```
 
