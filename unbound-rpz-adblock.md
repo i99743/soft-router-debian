@@ -152,3 +152,73 @@ sudo systemctl restart unbound
 * **Conditional downloads (`ETag` / HTTP 304):** Uses `--etag-compare` so `curl` only downloads the list when the upstream mirror actually updates (preventing rate-limiting/throttling).
 * **Syntax validation & auto-rollback:** Runs `unbound-checkconf` before reloading; if the downloaded file is corrupted or malformed, it automatically restores `rpz-pro.zone.bak`.
 * **Zero-downtime reload:** Uses `unbound-control auth_zone_reload rpz.hagezi` to hot-reload the blocklist on subsequent updates without flushing your DNS cache.
+
+## 3. Verification & Testing
+
+Before enabling automatic updates, verify that `Unbound` is actively blocking ad domains and resolving legitimate ones:
+
+1. **Test a blocked domain (using an entry from the HaGeZi RPZ list):**
+   ```bash
+   dig @127.0.0.1 ad.animehub.ac
+   ```
+   **Expected result:** `status: NXDOMAIN` and `ANSWER: 0` (the domain is blocked locally).
+
+2. **Test a legitimate domain:**
+   ```bash
+   dig @127.0.0.1 debian.org
+   ```
+   **Expected result:** `status: NOERROR` with the `ad` flag (DNSSEC validated via upstream DoT).
+
+3. **Browser test (optional):**
+   Connect a client device to your LAN (`192.168.2.0/24`) — or temporarily point your workstation's DNS server to `192.168.2.1` — and open any ad-heavy website or ad-block test page in a browser (make sure **Secure DNS / DNS-over-HTTPS** is disabled in browser settings so queries go through the router).
+
+---
+
+## 4. Automated Daily Updates (`systemd` Timer)
+
+Once you have verified that filtering works as expected, set up a `systemd` service and timer to keep the blocklist updated automatically.
+
+Create the service unit `/etc/systemd/system/update-unbound-blocklist.service`:
+```bash
+sudo nano /etc/systemd/system/update-unbound-blocklist.service
+```
+
+```ini
+[Unit]
+Description=Update Unbound RPZ AdBlock List
+After=network-online.target unbound.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/update-unbound-blocklist.sh
+```
+
+Create the timer unit `/etc/systemd/system/update-unbound-blocklist.timer`:
+```bash
+sudo nano /etc/systemd/system/update-unbound-blocklist.timer
+```
+
+```ini
+[Unit]
+Description=Daily update for Unbound RPZ AdBlock List
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Reload `systemd` and enable the timer:
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now update-unbound-blocklist.timer
+```
+
+**How the schedule works:**
+* `OnCalendar=daily` — schedules the update check once every 24 hours (at midnight).
+* `RandomizedDelaySec=1h` — adds a random delay of up to 60 minutes (`00:00–01:00`) so your router doesn't hit the upstream mirror at the exact same second as other clients.
+* `Persistent=true` — if the router was powered off during a scheduled run, the update will execute automatically right after the next boot.
