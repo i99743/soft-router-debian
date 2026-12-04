@@ -19,8 +19,14 @@ Log in as root, install `sudo`, `unbound`, `bind9-dnsutils`, and `kea-dhcp4-serv
 
 ```bash
 su -
+```
+```bash
 apt update && apt install sudo unbound bind9-dnsutils kea-dhcp4-server
+```
+```bash
 usermod -aG sudo <username>
+```
+```bash
 exit
 ```
 
