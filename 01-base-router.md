@@ -338,6 +338,8 @@ sudo -u _kea kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
 Enable and restart the `kea-dhcp4-server` service:
 ```bash
 sudo systemctl enable kea-dhcp4-server
+```
+```bash
 sudo systemctl restart kea-dhcp4-server
 ```
 
